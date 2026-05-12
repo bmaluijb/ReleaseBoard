@@ -1,0 +1,6 @@
+<span class="status-badge status-@StatusText.ToLowerInvariant().Replace(" ", "-")">@StatusText</span>
+
+@code {
+    [Parameter]
+    public string StatusText { get; set; } = string.Empty;
+}

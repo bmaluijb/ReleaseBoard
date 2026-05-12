@@ -1,0 +1,96 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@inject IReleaseDashboardService DashboardService
+
+<PageTitle>Release Board</PageTitle>
+
+@if (summary is null)
+{
+	<p class="loading">Loading release telemetry...</p>
+}
+else
+{
+	<div class="page-header">
+		<div>
+			<p class="eyebrow">DevOps Release Board</p>
+			<h1>Release health across active trains</h1>
+		</div>
+		<a class="button-link" href="releases">Open board</a>
+	</div>
+
+	<section class="kpi-grid">
+		@foreach (var kpi in summary.Kpis)
+		{
+			<KpiTile Label="@(kpi.Label)" Value="@(kpi.Value)" Detail="@(kpi.Detail)" Tone="@(kpi.Tone)" />
+		}
+	</section>
+
+	<section class="dashboard-grid">
+		<div class="panel panel-large">
+			<div class="panel-heading">
+				<h2>Upcoming releases</h2>
+				<span>@summary.UpcomingReleases.Count active candidates</span>
+			</div>
+			<div class="compact-list">
+				@foreach (var release in summary.UpcomingReleases)
+				{
+					<a class="compact-item" href="@($"releases/{release.Id}")">
+						<div>
+							<strong>@release.Name</strong>
+							<span>@release.TrainName - @release.Owner</span>
+						</div>
+						<RiskBadge Level="release.Risk.Level" Score="release.Risk.Score" />
+					</a>
+				}
+			</div>
+		</div>
+
+		<div class="panel">
+			<div class="panel-heading">
+				<h2>Environment watch</h2>
+				<span>Below target</span>
+			</div>
+			<div class="table-list">
+				@foreach (var environment in summary.EnvironmentsAtRisk)
+				{
+					<div class="table-row">
+						<div>
+							<strong>@environment.EnvironmentName</strong>
+							<span>@environment.ReleaseName</span>
+						</div>
+						<StatusBadge StatusText="@(environment.Status.ToString())" />
+						<strong>@environment.HealthScore%</strong>
+					</div>
+				}
+			</div>
+		</div>
+
+		<div class="panel panel-large">
+			<div class="panel-heading">
+				<h2>Activity stream</h2>
+				<span>Latest release events</span>
+			</div>
+			<div class="timeline-list">
+				@foreach (var item in summary.RecentEvents)
+				{
+					<div class="timeline-item">
+						<span>@item.OccurredAtUtc.ToString("MMM d")</span>
+						<div>
+							<strong>@item.Title</strong>
+							<p>@item.ReleaseName - @item.Description</p>
+						</div>
+					</div>
+				}
+			</div>
+		</div>
+	</section>
+}
+
+@code {
+	private DashboardSummaryDto? summary;
+
+	protected override async Task OnInitializedAsync()
+	{
+		summary = await DashboardService.GetSummaryAsync();
+	}
+}

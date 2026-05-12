@@ -1,0 +1,55 @@
+@page "/approvals"
+@rendermode InteractiveServer
+@inject IReleaseQueryService ReleaseQueryService
+
+<PageTitle>Approvals</PageTitle>
+
+<div class="page-header">
+    <div>
+        <p class="eyebrow">Release governance</p>
+        <h1>Approval queue</h1>
+    </div>
+</div>
+
+@if (approvals is null)
+{
+    <p class="loading">Loading approvals...</p>
+}
+else
+{
+    <section class="approval-grid">
+        @foreach (var group in approvals.GroupBy(approval => approval.State))
+        {
+            <div class="panel">
+                <div class="panel-heading">
+                    <h2>@group.Key</h2>
+                    <span>@group.Count()</span>
+                </div>
+                <div class="compact-list">
+                    @foreach (var approval in group)
+                    {
+                        <a class="compact-item" href="@($"releases/{approval.ReleaseId}")">
+                            <div>
+                                <strong>@approval.Area</strong>
+                                <span>@approval.ReleaseName - @approval.Reviewer</span>
+                            </div>
+                            <div class="approval-meta">
+                                <RiskBadge Level="approval.Risk.Level" />
+                                <small>@approval.DueDateUtc.ToString("MMM d")</small>
+                            </div>
+                        </a>
+                    }
+                </div>
+            </div>
+        }
+    </section>
+}
+
+@code {
+    private IReadOnlyList<ApprovalQueueItemDto>? approvals;
+
+    protected override async Task OnInitializedAsync()
+    {
+        approvals = await ReleaseQueryService.GetApprovalQueueAsync();
+    }
+}

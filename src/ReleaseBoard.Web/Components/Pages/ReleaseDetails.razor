@@ -1,0 +1,139 @@
+@page "/releases/{ReleaseId:int}"
+@rendermode InteractiveServer
+@inject IReleaseQueryService ReleaseQueryService
+
+<PageTitle>Release details</PageTitle>
+
+@if (release is null)
+{
+    <p class="loading">Loading release details...</p>
+}
+else
+{
+    <div class="page-header">
+        <div>
+            <p class="eyebrow">@release.TrainName</p>
+            <h1>@release.Name</h1>
+            <p class="header-summary">@release.Summary</p>
+        </div>
+        <RiskBadge Level="release.Risk.Level" Score="release.Risk.Score" />
+    </div>
+
+    <section class="detail-grid">
+        <div class="panel panel-large">
+            <div class="panel-heading">
+                <h2>Readiness signals</h2>
+                <span>@release.Stage - target @release.TargetDateUtc.ToString("MMM d")</span>
+            </div>
+            <div class="risk-driver-list">
+                @foreach (var driver in release.Risk.Drivers)
+                {
+                    <span>@driver</span>
+                }
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-heading">
+                <h2>Ownership</h2>
+            </div>
+            <dl class="definition-list">
+                <dt>Owner</dt>
+                <dd>@release.Owner</dd>
+                <dt>Team</dt>
+                <dd>@release.TeamName</dd>
+                <dt>Version</dt>
+                <dd>@release.Version</dd>
+            </dl>
+        </div>
+
+        <div class="panel panel-large">
+            <div class="panel-heading">
+                <h2>Work items</h2>
+                <span>@release.WorkItems.Count total</span>
+            </div>
+            <div class="table-list">
+                @foreach (var item in release.WorkItems)
+                {
+                    <div class="table-row wide">
+                        <div>
+                            <strong>@item.ExternalId - @item.Title</strong>
+                            <span>@item.Type - @item.AssignedTo</span>
+                        </div>
+                        <StatusBadge StatusText="@(item.State.ToString())" />
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="panel panel-large">
+            <div class="panel-heading">
+                <h2>Environment path</h2>
+                <span>Development to production</span>
+            </div>
+            <div class="environment-grid">
+                @foreach (var environment in release.Environments)
+                {
+                    <article class="environment-card">
+                        <div>
+                            <strong>@environment.EnvironmentName</strong>
+                            <span>@environment.Region</span>
+                        </div>
+                        <StatusBadge StatusText="@(environment.Status.ToString())" />
+                        <meter min="0" max="100" value="@environment.HealthScore"></meter>
+                        <span>@environment.HealthScore% health</span>
+                    </article>
+                }
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-heading">
+                <h2>Approvals</h2>
+            </div>
+            <div class="compact-list">
+                @foreach (var approval in release.Approvals)
+                {
+                    <div class="compact-item compact-item-static">
+                        <div>
+                            <strong>@approval.Area</strong>
+                            <span>@approval.Reviewer - due @approval.DueDateUtc.ToString("MMM d")</span>
+                        </div>
+                        <StatusBadge StatusText="@(approval.State.ToString())" />
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-heading">
+                <h2>Incidents</h2>
+            </div>
+            @if (release.Incidents.Count == 0)
+            {
+                <p class="empty-state">No active incidents</p>
+            }
+            else
+            {
+                <div class="risk-driver-list">
+                    @foreach (var incident in release.Incidents)
+                    {
+                        <span>@incident</span>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+}
+
+@code {
+    [Parameter]
+    public int ReleaseId { get; set; }
+
+    private ReleaseDetailDto? release;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        release = await ReleaseQueryService.GetDetailsAsync(ReleaseId);
+    }
+}

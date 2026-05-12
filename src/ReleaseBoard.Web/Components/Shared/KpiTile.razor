@@ -1,0 +1,19 @@
+<section class="kpi-tile @Tone">
+    <span>@Label</span>
+    <strong>@Value</strong>
+    <small>@Detail</small>
+</section>
+
+@code {
+    [Parameter]
+    public string Label { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Value { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Detail { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Tone { get; set; } = "neutral";
+}

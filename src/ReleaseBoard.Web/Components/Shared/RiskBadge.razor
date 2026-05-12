@@ -1,0 +1,15 @@
+<span class="risk-badge risk-@Level.ToString().ToLowerInvariant()">
+    @Level
+    @if (Score is not null)
+    {
+        <span>@Score</span>
+    }
+</span>
+
+@code {
+    [Parameter]
+    public RiskLevel Level { get; set; }
+
+    [Parameter]
+    public int? Score { get; set; }
+}

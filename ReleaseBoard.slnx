@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/ReleaseBoard.Application/ReleaseBoard.Application.csproj" />
+    <Project Path="src/ReleaseBoard.Domain/ReleaseBoard.Domain.csproj" />
+    <Project Path="src/ReleaseBoard.Infrastructure/ReleaseBoard.Infrastructure.csproj" />
+    <Project Path="src/ReleaseBoard.Web/ReleaseBoard.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ReleaseBoard.Tests/ReleaseBoard.Tests.csproj" />
+  </Folder>
+</Solution>

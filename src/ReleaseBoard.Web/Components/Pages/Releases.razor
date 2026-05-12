@@ -1,0 +1,77 @@
+@page "/releases"
+@rendermode InteractiveServer
+@inject IReleaseQueryService ReleaseQueryService
+
+<PageTitle>Releases</PageTitle>
+
+<div class="page-header">
+    <div>
+        <p class="eyebrow">Release board</p>
+        <h1>Candidate flow by stage</h1>
+    </div>
+</div>
+
+<section class="filters-panel">
+    <label>
+        Search
+        <input class="form-control" @bind="searchText" @bind:event="oninput" placeholder="Release, owner, train, or version" />
+    </label>
+    <label>
+        Risk
+        <select class="form-select" @bind="riskFilter">
+            <option value="">All risks</option>
+            @foreach (var level in Enum.GetValues<RiskLevel>())
+            {
+                <option value="@level">@level</option>
+            }
+        </select>
+    </label>
+    <button class="primary-button" @onclick="LoadBoardAsync">Apply</button>
+</section>
+
+@if (columns is null)
+{
+    <p class="loading">Loading board...</p>
+}
+else
+{
+    <section class="board-grid">
+        @foreach (var column in columns)
+        {
+            <div class="board-column">
+                <div class="board-column-heading">
+                    <h2>@column.Stage</h2>
+                    <span>@column.Releases.Count</span>
+                </div>
+                @if (column.Releases.Count == 0)
+                {
+                    <p class="empty-state">No candidates</p>
+                }
+                else
+                {
+                    @foreach (var release in column.Releases)
+                    {
+                        <ReleaseCard Release="release" />
+                    }
+                }
+            </div>
+        }
+    </section>
+}
+
+@code {
+    private IReadOnlyList<ReleaseBoardColumnDto>? columns;
+    private string? searchText;
+    private string? riskFilter;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadBoardAsync();
+    }
+
+    private async Task LoadBoardAsync()
+    {
+        var risk = Enum.TryParse<RiskLevel>(riskFilter, out var parsedRisk) ? parsedRisk : (RiskLevel?)null;
+        columns = await ReleaseQueryService.GetBoardAsync(searchText, risk);
+    }
+}

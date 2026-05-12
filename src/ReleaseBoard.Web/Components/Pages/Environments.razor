@@ -1,0 +1,54 @@
+@page "/environments"
+@rendermode InteractiveServer
+@inject IReleaseQueryService ReleaseQueryService
+
+<PageTitle>Environments</PageTitle>
+
+<div class="page-header">
+    <div>
+        <p class="eyebrow">Deployment path</p>
+        <h1>Environment health and rollout status</h1>
+    </div>
+</div>
+
+@if (environments is null)
+{
+    <p class="loading">Loading environments...</p>
+}
+else
+{
+    <section class="panel full-panel">
+        <div class="panel-heading">
+            <h2>Tracked environments</h2>
+            <span>@environments.Count total</span>
+        </div>
+        <div class="data-table">
+            <div class="data-table-header">
+                <span>Environment</span>
+                <span>Release</span>
+                <span>Status</span>
+                <span>Health</span>
+                <span>Version</span>
+            </div>
+            @foreach (var environment in environments)
+            {
+                <a class="data-table-row" href="@($"releases/{environment.ReleaseId}")">
+                    <span>@environment.EnvironmentName<br /><small>@environment.Region</small></span>
+                    <span>@environment.ReleaseName<br /><small>@environment.Tier</small></span>
+                    <StatusBadge StatusText="@(environment.Status.ToString())" />
+                    <span>@environment.HealthScore%</span>
+                    <span>@environment.CurrentVersion</span>
+                </a>
+            }
+        </div>
+    </section>
+}
+
+@code {
+    private IReadOnlyList<EnvironmentSummaryDto>? environments;
+
+    protected override async Task OnInitializedAsync()
+    {
+        environments = await ReleaseQueryService.GetEnvironmentsAsync();
+    }
+}

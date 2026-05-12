@@ -1,0 +1,108 @@
+.brand-block {
+    display: flex;
+    gap: 0.9rem;
+    align-items: center;
+    padding: 1.25rem 1rem 1rem;
+}
+
+.brand-mark {
+    display: grid;
+    width: 2.6rem;
+    height: 2.6rem;
+    place-items: center;
+    border-radius: 8px;
+    background: #4f8cff;
+    color: white;
+    font-weight: 800;
+}
+
+.navbar-brand {
+    display: block;
+    color: #f8fafc;
+    font-size: 1rem;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.brand-block p {
+    margin: 0.15rem 0 0;
+    color: #94a3b8;
+    font-size: 0.78rem;
+}
+
+.navbar-toggler {
+    appearance: none;
+    cursor: pointer;
+    width: 3rem;
+    height: 2.35rem;
+    color: white;
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 6px;
+    background: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28248,250,252,0.78%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") no-repeat center/1.55rem rgba(255, 255, 255, 0.08);
+}
+
+.nav-item {
+    font-size: 0.9rem;
+    padding-bottom: 0.35rem;
+}
+
+.nav-item:first-of-type {
+    padding-top: 0.75rem;
+}
+
+.nav-item ::deep .nav-link {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.7rem;
+    color: #cbd5e1;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+.nav-icon {
+    display: grid;
+    width: 1.8rem;
+    height: 1.8rem;
+    place-items: center;
+    border-radius: 6px;
+    background: rgba(148, 163, 184, 0.14);
+    color: #dbeafe;
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.nav-item ::deep a.active {
+    background-color: rgba(79, 140, 255, 0.18);
+    border-color: rgba(96, 165, 250, 0.28);
+    color: #ffffff;
+}
+
+.nav-item ::deep .nav-link:hover {
+    background-color: rgba(148, 163, 184, 0.1);
+    color: #ffffff;
+}
+
+.nav-scrollable {
+    display: none;
+}
+
+.navbar-toggler:checked ~ .nav-scrollable {
+    display: block;
+}
+
+@media (min-width: 760px) {
+    .navbar-toggler {
+        display: none;
+    }
+
+    .nav-scrollable {
+        display: block;
+        height: calc(100vh - 5.3rem);
+        overflow-y: auto;
+    }
+}

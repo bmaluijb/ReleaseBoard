@@ -1,0 +1,31 @@
+<article class="release-card">
+    <div class="release-card-head">
+        <div>
+            <a href="@($"releases/{Release.Id}")">@Release.Name</a>
+            <span>@Release.Version</span>
+        </div>
+        <RiskBadge Level="Release.Risk.Level" Score="Release.Risk.Score" />
+    </div>
+    <p>@Release.TrainName</p>
+    <div class="metric-row">
+        <span>Owner</span>
+        <strong>@Release.Owner</strong>
+    </div>
+    <div class="metric-row">
+        <span>Work items</span>
+        <strong>@Release.CompletedWorkItems/@Release.TotalWorkItems</strong>
+    </div>
+    <div class="metric-row">
+        <span>Target</span>
+        <strong>@Release.TargetDateUtc.ToString("MMM d")</strong>
+    </div>
+    <div class="release-card-footer">
+        <StatusBadge StatusText="@(Release.ProductionStatus.ToString())" />
+        <span>@Release.PendingApprovals approval(s)</span>
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired]
+    public ReleaseCardDto Release { get; set; } = default!;
+}
